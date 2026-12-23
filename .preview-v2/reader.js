@@ -158,6 +158,11 @@ function readerSidebar(type,active,sections,label){
  return `<a class="shelfTitle" href="#${page}">${icon(type==='tutorial'?'book-open':type==='cases'?'ticket':'layers',19)}${label}</a>`+
  sections.map(([title,list])=>`<details ${list.includes(active)?'open':''}><summary>${title}${icon('chevron-down',15)}</summary>${list.map(itemLink).join('')}</details>`).join('')
 }
+function openReaderDrawer(label,content){
+ dialog.classList.add('sheet');dialog.setAttribute('aria-label',label)
+ dialog.innerHTML=`<div class="rDrawer"><button class="tool" data-do="close" aria-label="关闭">${icon('x')}</button><strong>${label}</strong>${content}</div>`
+ dialog.showModal()
+}
 function openReader(type,slug,section){
  const config={
   tutorial:['learn','学习路线',[...lessons,...catalog.topics],[...groups.map((g,i)=>[subjects[i],g]),['专题',catalog.topics]]],
@@ -190,7 +195,7 @@ function openReader(type,slug,section){
  <article>
  <div class="rTop"><div class="crumb"><a href="#home">首页</a>${icon('chevron-right',14)}<a href="#${route}">${label}</a>${icon('chevron-right',14)}${trail}</div>
  <a class="source" target="_blank" rel="noopener" href="${original(active.link)}">原版页面 ${icon('arrow-up-right',14)}</a></div>
- <div class="readTools"><button data-reader="shelf">${icon('library-big',16)} 同类文章</button><button data-reader="outline">${icon('list-ordered',16)} 本页目录</button></div>
+ <div class="readTools"><button data-reader="shelf">${icon('library-big',16)} 同类文章</button><button data-reader="outline" disabled>${icon('list-ordered',16)} 本页目录</button></div>
  <div class="byline"><b>${meta}</b><span id="estimate"></span>${intro}</div>
  <h1 id="reader-title" tabindex="-1">${title}</h1>
  <div class="story" aria-busy="true">正在载入正文…</div>
@@ -199,6 +204,14 @@ function openReader(type,slug,section){
  </article>
  <aside class="outline"><div class="outlineTitle">${icon('list-ordered',16)}本页目录</div><div class="toc"></div>
  <button data-reader="top">${icon('arrow-left',15)}回到顶部</button></aside>`
+ // The shelf lists other articles, so its button opens the drawer from here until the body is filled:
+ // while it loads, and after a failed load. Once filled, the reader's own click handler takes over.
+ let filled=false
+ $('.readTools [data-reader="shelf"]')?.addEventListener('click',e=>{
+  if(filled)return
+  e.preventDefault()
+  openReaderDrawer('同类文章',$('.shelf').innerHTML)
+ },{signal:session.signal})
  // The hash identifies the document; focus the heading without replacing that route.
  $('.readerSkip')?.addEventListener('click',e=>{
   e.preventDefault()
@@ -220,6 +233,7 @@ function openReader(type,slug,section){
  source.then(data=>{
   if(session.signal.aborted)return
   fillReader(data,path,skipped?'':section,session.signal)
+  filled=true
  }).catch(err=>{
   if(session.signal.aborted)return
   console.error(err)
@@ -310,6 +324,8 @@ function fillReader(data,path,section,signal){
   b.title=h.textContent.trim()
   toc.append(b)
  }
+ // The outline button stays disabled until the article has headings to list.
+ if(headings.length)$('.readTools [data-reader="outline"]')?.removeAttribute('disabled')
  const figures=Array.from(story.querySelectorAll('figure.reportFlow'))
  if(figures.length){
   const entry=document.createElement('button')
@@ -370,10 +386,7 @@ function fillReader(data,path,section,signal){
    window.scrollTo(0,0)
    $('article h1')?.focus({preventScroll:true})
   }else{
-   const label=reader==='shelf'?'同类文章':'本页目录'
-   dialog.classList.add('sheet');dialog.setAttribute('aria-label',label)
-   dialog.innerHTML=`<div class="rDrawer"><button class="tool" data-do="close" aria-label="关闭">${icon('x')}</button><strong>${label}</strong>${reader==='shelf'?$('.shelf').innerHTML:toc.outerHTML}</div>`
-   dialog.showModal()
+   openReaderDrawer(reader==='shelf'?'同类文章':'本页目录',reader==='shelf'?$('.shelf').innerHTML:toc.outerHTML)
   }
  },{signal})
  window.addEventListener('scroll',update,{passive:true,signal})

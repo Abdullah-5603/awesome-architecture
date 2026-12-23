@@ -67,7 +67,7 @@ body:not(.reading) .readerSkip{display:none}
 .outlineTitle{font-size:14px;margin-left:0}.toc a{border-left:2px solid var(--border);color:var(--dim);display:block;font-size:13px;padding:6px 0 6px 14px;line-height:1.56}
 .toc a.here{color:var(--green);border-color:var(--green);font-weight:610}
 .outline button{color:var(--dim);font-size:13px;margin-top:20px}.outline button svg{transform:rotate(90deg)}
-.readTools{display:none}.rDrawer{padding:22px;max-height:76dvh;overflow:auto}.rDrawer>.shelfTitle{display:none}.rDrawer>strong{display:block;margin-bottom:20px}
+.readTools{display:none}.readTools button:disabled{opacity:.45;cursor:default}.rDrawer{padding:22px;max-height:76dvh;overflow:auto}.rDrawer>.shelfTitle{display:none}.rDrawer>strong{display:block;margin-bottom:20px}
 @media(max-width:1160px){.reader{width:92%;grid-template-columns:192px minmax(0,1fr) 155px;gap:26px}.shelf{padding-right:10px}}
 @media(max-width:1020px){.reader{grid-template-columns:190px minmax(0,1fr)}.outline{display:none}.readTools{display:flex;justify-content:flex-end;gap:18px;font-size:13px;color:var(--green);margin-top:16px}.readTools button:first-child{display:none}.byline{margin-top:18px}}
 @media(max-width:780px){
