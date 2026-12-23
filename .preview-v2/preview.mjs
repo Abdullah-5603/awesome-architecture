@@ -10,6 +10,8 @@ const groups=['zhTutorial','zhTutorialAdvanced','zhTutorialPractice','zhTutorial
 const catalog={groups, templates:data.TEMPLATE_CATALOG.map(t=>({...t.zh,slug:t.slug,cat:t.cat,link:'/templates/'+t.slug+'/README'})),cases:data.zhCases.slice(1)}
 catalog.topics=[...data.zhTutorialTraining]
 catalog.supplements=[{slug:'ai-native-organization',cat:'ai',name:'AI 原生组织专题',link:'/templates/ai-native-organization/README'}]
+// Reference appendices (glossary, upgrade signals): searchable, opened on their original page.
+catalog.appendices=data.zhTutorial.filter(i=>i.text.startsWith('附录'))
 const docs=[...groups.flat(),...catalog.templates,...catalog.cases,...catalog.topics,...catalog.supplements]
 for(const {link} of docs)if(!existsSync(resolve(dist,'.'+link+'.html')))console.warn('Missing local document:',link)
 // Keep the original VitePress build intact. Provide only the public article body and quiz data.

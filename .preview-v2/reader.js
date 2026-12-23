@@ -123,8 +123,10 @@ function mountComments(path,{withAnnotations=true}={}){
 }
 function readerLink(path) {
  const [,section,slug]=path.split('/')
- return slug && slug!=='README' && ['templates','tutorial','cases'].includes(section)?
-   '#read/'+section+'/'+(section==='tutorial'?slug.match(/^T?\d\d/)?.[0]||'':slug):''
+ if(!slug || slug==='README' || !['templates','tutorial','cases'].includes(section))return ''
+ // A tutorial page without a chapter number (an appendix) has no reader route.
+ const id=section==='tutorial'?slug.match(/^T?\d\d/)?.[0]:slug
+ return id?'#read/'+section+'/'+id:''
 }
 function englishHref(path=activeReaderPath){
  if(!path)return original('/en/')
